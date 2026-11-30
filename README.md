@@ -1,5 +1,7 @@
 # MuniMCP — US Municipal Building Permits MCP & REST API
 
+[![MuniMCP MCP connector](https://glama.ai/mcp/connectors/com.munimcp/municipal-permits/badges/score.svg)](https://glama.ai/mcp/connectors/com.munimcp/municipal-permits)
+
 Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to US municipal building permits and inspections across **175 US municipalities** (47 states + DC) spanning **Socrata Open Data**, **Tyler EnerGov**, **ArcGIS FeatureServer/MapServer**, **Accela Citizen Access**, **CKAN DataStore**, **Carto SQL**, and **OpenDataSoft**.
 
 - **Website & Directory:** https://munimcp.com ([All 175 Jurisdictions](https://munimcp.com/jurisdictions))
