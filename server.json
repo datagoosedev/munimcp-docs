@@ -1,0 +1,87 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.munimcp/municipal-permits",
+  "title": "US Municipal Building Permits MCP (Socrata, EnerGov, ArcGIS, Accela)",
+  "description": "Search normalized US building permits across 101 cities (Socrata, EnerGov, ArcGIS & Accela).",
+  "version": "1.2.2",
+  "websiteUrl": "https://munimcp.com",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://munimcp.com/v1/mcp/municipal_permits_v1",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer pmcp_live_... API key. Omit for preview (10/day); Starter/Pro unlocks full access.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "chassis": [
+        "socrata",
+        "energov",
+        "arcgis",
+        "accela"
+      ],
+      "jurisdiction_count": 101,
+      "health_endpoint": "/v1/health/fleet",
+      "tools": [
+        {
+          "name": "list_jurisdictions",
+          "cost": "free",
+          "description": "List all 101 covered cities with live S1-S7 health, chassis badge, and manifest version."
+        },
+        {
+          "name": "search_permits",
+          "cost": "freemium_preview_or_paid",
+          "description": "Search normalized PermitRecord rows across Socrata, EnerGov, ArcGIS, and Accela."
+        },
+        {
+          "name": "get_permit_detail",
+          "cost": "paid",
+          "description": "Retrieve normalized PermitRecord details by permit number or EnerGov CaseId."
+        },
+        {
+          "name": "request_portal_coverage",
+          "cost": "free",
+          "description": "Submit a municipal permit portal URL to the SSRF-checked triage queue."
+        }
+      ],
+      "tiers": {
+        "preview": {
+          "price_usd_month": 0,
+          "daily_calls_per_ip": 10,
+          "max_rows": 3
+        },
+        "starter": {
+          "price_usd_month": 29,
+          "monthly_calls": 2500,
+          "checkout_path": "/v1/billing/upgrade?tier=starter"
+        },
+        "pro": {
+          "price_usd_month": 199,
+          "monthly_calls": 25000,
+          "checkout_path": "/v1/billing/upgrade?tier=pro"
+        }
+      }
+    }
+  },
+  "icons": [
+    {
+      "src": "https://munimcp.com/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/munimcp/munimcp-docs",
+    "source": "github",
+    "id": "1477845399"
+  }
+}
