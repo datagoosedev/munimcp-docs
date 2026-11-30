@@ -1,8 +1,8 @@
 # MuniMCP — US Municipal Building Permits MCP & REST API
 
-Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to US municipal building permits and inspections across **101 US municipalities** (34 states + DC) spanning **Socrata Open Data**, **Tyler EnerGov**, **ArcGIS FeatureServer/MapServer**, and **Accela Citizen Access**.
+Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to US municipal building permits and inspections across **154 US municipalities** (44 states + DC) spanning **Socrata Open Data**, **Tyler EnerGov**, **ArcGIS FeatureServer/MapServer**, **Accela Citizen Access**, **CKAN DataStore**, and **Carto SQL**.
 
-- **Website & Directory:** https://munimcp.com ([All 101 Jurisdictions](https://munimcp.com/jurisdictions))
+- **Website & Directory:** https://munimcp.com ([All 154 Jurisdictions](https://munimcp.com/jurisdictions))
 - **Streamable-HTTP MCP Endpoint:** `https://munimcp.com/v1/mcp/municipal_permits_v1`
 - **Live Canary Fleet Health:** https://munimcp.com/v1/health/fleet
 - **LLM Directory Manifest:** https://munimcp.com/llms.txt
