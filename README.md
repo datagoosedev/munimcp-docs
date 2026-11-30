@@ -1,8 +1,8 @@
 # MuniMCP — US Municipal Building Permits MCP & REST API
 
-Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to US municipal building permits and inspections across **154 US municipalities** (44 states + DC) spanning **Socrata Open Data**, **Tyler EnerGov**, **ArcGIS FeatureServer/MapServer**, **Accela Citizen Access**, **CKAN DataStore**, and **Carto SQL**.
+Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to US municipal building permits and inspections across **175 US municipalities** (47 states + DC) spanning **Socrata Open Data**, **Tyler EnerGov**, **ArcGIS FeatureServer/MapServer**, **Accela Citizen Access**, **CKAN DataStore**, **Carto SQL**, and **OpenDataSoft**.
 
-- **Website & Directory:** https://munimcp.com ([All 154 Jurisdictions](https://munimcp.com/jurisdictions))
+- **Website & Directory:** https://munimcp.com ([All 175 Jurisdictions](https://munimcp.com/jurisdictions))
 - **Streamable-HTTP MCP Endpoint:** `https://munimcp.com/v1/mcp/municipal_permits_v1`
 - **Live Canary Fleet Health:** https://munimcp.com/v1/health/fleet
 - **LLM Directory Manifest:** https://munimcp.com/llms.txt
@@ -48,7 +48,8 @@ All query tools emit normalized `PermitRecord` objects (`jurisdiction_id`, `city
 | Tool | Cost | Annotations | Arguments |
 | --- | --- | --- | --- |
 | `list_jurisdictions` | Free (`$0`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | *(none)* — returns all active jurisdictions, chassis badges, and live S1–S7 canary status |
-| `search_permits` | Preview / Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` *(string, required)*, `query` *(string, optional)*, `limit` *(int `1–50`, default `10`)*, `offset` *(int `>= 0`, default `0`)* |
+| `search_permits` | Preview / Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` *(string, required)*, `query` *(string, optional)*, `issued_after` *(YYYY-MM-DD, optional)*, `issued_before` *(YYYY-MM-DD, optional)*, `min_estimated_cost` *(number >= 0, optional)*, `permit_type` *(string, optional)*, `limit` *(int `1–50`, default `10`)*, `offset` *(int `>= 0`, default `0`)* |
+| `search_permits_by_state` | Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `state_code` *(2-letter US state/DC code)* or `jurisdiction_ids` *(array <= 8)*, `query`, `issued_after`, `issued_before`, `min_estimated_cost`, `permit_type`, `max_jurisdictions` *(1–8, default `5`)*, `limit_per_jurisdiction` *(1–15, default `5`)* |
 | `get_permit_detail` | Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` *(string, required)*, `permit_id` *(string, required)* |
 | `request_portal_coverage` | Free (`$0`) | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_name` *(string, required)*, `state_code` *(string, required)*, `portal_url` *(HTTPS URL, required)*, `use_case` *(string, optional)* |
 

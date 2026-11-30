@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.munimcp/municipal-permits",
-  "title": "US Municipal Building Permits MCP (Socrata, EnerGov, ArcGIS, Accela, CKAN, Carto)",
-  "description": "Search normalized US building permits across 154 cities & 6 chassis (45 US states + DC).",
-  "version": "1.3.0",
+  "title": "US Municipal Building Permits MCP (Socrata, EnerGov, ArcGIS, Accela, CKAN, Carto, OpenDataSoft)",
+  "description": "Search normalized US building permits across 175 cities & counties in 48 states+DC via 7 chassis.",
+  "version": "1.4.0",
   "websiteUrl": "https://munimcp.com",
   "remotes": [
     {
@@ -27,20 +27,27 @@
         "arcgis",
         "accela",
         "ckan",
-        "carto"
+        "carto",
+        "ods"
       ],
-      "jurisdiction_count": 154,
+      "jurisdiction_count": 175,
+      "state_count": 48,
       "health_endpoint": "/v1/health/fleet",
       "tools": [
         {
           "name": "list_jurisdictions",
           "cost": "free",
-          "description": "List all 154 covered cities with live S1-S7 health, chassis badge, and manifest version."
+          "description": "List all 175 covered cities & counties with live S1-S7 health, chassis badge, and version."
         },
         {
           "name": "search_permits",
           "cost": "freemium_preview_or_paid",
-          "description": "Search normalized PermitRecord rows across Socrata, EnerGov, ArcGIS, Accela, CKAN, and Carto."
+          "description": "Search normalized PermitRecord rows across 7 chassis with date, valuation, and type filters."
+        },
+        {
+          "name": "search_permits_by_state",
+          "cost": "paid",
+          "description": "Fan out normalized PermitRecord search across up to 8 cities/counties in a state with filters."
         },
         {
           "name": "get_permit_detail",
