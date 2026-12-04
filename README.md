@@ -1,22 +1,25 @@
-# MuniMCP — US Municipal Building Permits MCP & REST API
+# MuniMCP - US Municipal Building Permits MCP & REST API
 
 [![MuniMCP MCP connector](https://glama.ai/mcp/connectors/com.munimcp/municipal-permits/badges/score.svg)](https://glama.ai/mcp/connectors/com.munimcp/municipal-permits)
 
-Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to US municipal building permits, contractor records, and council/zoning agendas across **200 US municipalities (all 50 states + DC)** spanning **Tyler EnerGov (76)**, **ArcGIS FeatureServer/MapServer (68)**, **Socrata Open Data (36)**, **Accela Citizen Access (11)**, **CKAN DataStore (5)**, **OpenDataSoft (3)**, and **Carto SQL (1)**.
+Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to live and multi-year historical US municipal building permits, property/parcel histories, contractor records, and council/zoning agendas across **200 US municipalities (all 50 states + DC)** spanning **Tyler EnerGov (74)**, **ArcGIS FeatureServer/MapServer (69)**, **Socrata Open Data (37)**, **Accela Citizen Access (11)**, **CKAN DataStore (5)**, **OpenDataSoft (3)**, and **Carto SQL (1)**.
 
 - **Website & Live Browser Search:** https://munimcp.com
 - **All 200 Covered Jurisdictions:** https://munimcp.com/jurisdictions
 - **50-State & DC Hubs:** https://munimcp.com/states
 - **Portal Platform API Guides:** https://munimcp.com/platforms
 - **Commercial Use Cases:** https://munimcp.com/use-cases
-- **Streamable-HTTP MCP Endpoint:** `https://munimcp.com/v1/mcp/municipal_permits_v1`
+- **Property & Parcel History Guide:** https://munimcp.com/use-cases/property-permit-history-api
+- **Streamable-HTTP MCP Endpoint (API Key / Preview):** `https://munimcp.com/v1/mcp/municipal_permits_v1`
+- **Pay-Per-Call `x402` MCP Endpoint (USDC on Base):** `https://munimcp.com/mcp`
+- **Machine Payments Manifest:** https://munimcp.com/.well-known/x402.json
 - **Live Canary Fleet Health:** https://munimcp.com/v1/health/fleet
 - **LLM Directory Manifest:** https://munimcp.com/llms.txt
 - **Support:** `support@munimcp.com`
 
 ## Quick Start (Zero-Config Free Preview)
 
-Unauthenticated callers receive **10 preview calls/day per IP** (up to 3 rows per call; dark-portal `contractor_license` and `source_url` fields are redacted in preview mode). Starter and Pro keys unlock full unredacted records, statewide fan-out, and higher monthly quotas.
+Unauthenticated callers receive **10 preview calls/day per IP** (up to 3 rows per call; dark-portal `contractor_license` and `source_url` fields are redacted in preview mode). Starter and Pro keys (or `x402` USDC per-call agent payments) unlock full unredacted records, multi-city statewide fan-out, and higher volumes.
 
 ### Claude Desktop (`claude_desktop_config.json`)
 
@@ -47,27 +50,55 @@ With an optional Bearer API key:
 }
 ```
 
-## MCP Tool Reference
+### Autonomous Agents (`x402` USDC on Base Mainnet)
 
-All query tools emit normalized `PermitRecord` objects (`jurisdiction_id`, `city`, `state`, `chassis`, `permit_number`, `permit_type`, `status`, `work_description`, `address`, `zip_code`, `issued_date`, `estimated_cost`, `contractor_business_name`, `contractor_license`, `source_url`).
+```ts
+import { wrapFetchWithPayment } from "@x402/fetch";
+
+const fetchPay = wrapFetchWithPayment(fetch, walletClient);
+const res = await fetchPay("https://munimcp.com/mcp", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: {
+      name: "search_permits",
+      arguments: {
+        jurisdiction_id: "chicago_buildings",
+        address: "233 S Wacker Dr",
+        issued_after: "2015-01-01",
+      },
+    },
+  }),
+});
+```
+
+## MCP Tool Reference (23-Field `PermitRecord`)
+
+All query tools emit unified 23-field `PermitRecord` objects:
+`jurisdiction_id`, `city`, `state`, `chassis`, `permit_number`, `permit_type`, `status`, `work_description`, `address`, `zip_code`, `applied_date`, `issued_date`, `finaled_date`, `approval_days`, `estimated_cost`, `parcel_id`, `latitude`, `longitude`, `owner_name`, `contractor_business_name`, `contractor_license`, `source_url`, `notes`. Individual residential owner PII is redacted automatically while corporate owners and licensed contractors remain intact.
 
 | Tool | Cost | Annotations | Arguments |
 | --- | --- | --- | --- |
-| `list_jurisdictions` | Free (`$0`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `state_code`, `query`, `chassis`, `status`, `has_valuation`, `limit`, `offset` — paginated/filterable directory ranked by metro population with live S1–S7 canary status |
-| `search_permits` | Preview / Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` or `city` (+ `state_code`), `query`, `contractor`, `issued_after`, `issued_before`, `min_estimated_cost`, `permit_type`, `limit` (`1–50`), `offset` |
-| `search_permits_by_state` | Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `state_code` or `jurisdiction_ids` (<= 8), `query`, `contractor`, `issued_after`, `issued_before`, `min_estimated_cost`, `permit_type`, `max_jurisdictions` (`1–8`), `jurisdiction_offset`, `limit_per_jurisdiction` (`1–15`) |
+| `list_jurisdictions` | Free (`$0`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `state_code`, `query`, `chassis`, `status`, `has_valuation`, `limit`, `offset` (returns per-city S1-S7 health plus `has_valuation`, `has_coordinates`, `has_parcel_id`, `has_cycle_times` flags) |
+| `search_permits` | Preview / Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` or `city` (+ `state_code`), `query`, `address`, `parcel_id`, `issued_after`, `issued_before`, `min_estimated_cost`, `permit_type`, `contractor`, `limit` (`1-50`), `offset` |
+| `search_permits_by_state` | Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `state_code` or `jurisdiction_ids` (<= 8), `query`, `address`, `parcel_id`, `issued_after`, `issued_before`, `min_estimated_cost`, `permit_type`, `contractor`, `max_jurisdictions` (`1-8`), `jurisdiction_offset`, `limit_per_jurisdiction` (`1-15`) |
 | `get_permit_detail` | Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` *(string, required)*, `permit_id` *(string, required)* |
 | `request_portal_coverage` | Free (`$0`) | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_name`, `state_code`, `portal_url` *(HTTPS URL)*, `use_case` |
 
-## Additional Feeds & Push Alerts
+## Multi-Year Property History, Council Feeds & Push Alerts
 
+- **Multi-Year Property & Parcel Lookup (`address` / `parcel_id`):** Server-side pushdown across Socrata, ArcGIS, Carto SQL, CKAN SQL, Accela, EnerGov, and OpenDataSoft queries permit histories back to 2007 to 2018+ on major metros without archival lag. Pair with https://bitemporal.dev for bulk point-in-time Parquet downloads.
 - **Granicus Legistar Council & Zoning Agendas (`32` Metros):** City Council, Planning Commission, and Land Use dockets sync automatically every 6 hours into `/jurisdictions/<slug>` HTML pages, `.md` mirrors, and alert matching.
 - **Keyword Email Digests (`$0` Free) & Webhook / Slack Push (`Starter` / `Pro`):** Subscribe per city at `POST https://munimcp.com/alerts/subscribe` (attach an HTTPS JSON or Slack `webhook_url` with a paid `pmcp_live_...` API key).
 
-## Pricing Tiers
+## Pricing & Payment Rails
 
-| Tier | Price | Quota | Details |
+| Tier | Price | Quota / Rail | Details |
 | --- | --- | --- | --- |
 | **Free Preview** | `$0/mo` | `10` calls/day per IP | Up to `3` rows/call; dark-portal `source_url` & `contractor_license` redacted |
 | **Starter** | `$29/mo` | `2,500` calls/mo | Full unredacted rows, `8`-city state search, Webhook/Slack alerts & instant API key via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=starter) |
 | **Pro** | `$199/mo` | `25,000` calls/mo | High-volume agent workloads + priority city onboarding via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=pro) |
+| **`x402` Pay-Per-Call** | `$0.01 - $0.05` / call | USDC on Base (`eip155:8453`) | Per-call agent settlement at `POST https://munimcp.com/mcp` (`$0.01` `get_permit_detail`, `$0.03` `search_permits`, `$0.05` `search_permits_by_state`; `$0` on upstream errors; [manifest](https://munimcp.com/.well-known/x402.json)) |
