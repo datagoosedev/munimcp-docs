@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.munimcp/municipal-permits",
   "title": "US Municipal Building Permits MCP (Socrata, EnerGov, ArcGIS, Accela, CKAN, Carto, OpenDataSoft)",
-  "description": "Search normalized US building permits across 175 cities & counties in 48 states+DC via 7 chassis.",
-  "version": "1.4.0",
+  "description": "Search live & historical US building permits across 200 cities in 50 states+DC via 7 chassis.",
+  "version": "1.7.0",
   "websiteUrl": "https://munimcp.com",
   "remotes": [
     {
@@ -30,24 +30,24 @@
         "carto",
         "ods"
       ],
-      "jurisdiction_count": 175,
-      "state_count": 48,
+      "jurisdiction_count": 200,
+      "state_count": 51,
       "health_endpoint": "/v1/health/fleet",
       "tools": [
         {
           "name": "list_jurisdictions",
           "cost": "free",
-          "description": "List all 175 covered cities & counties with live S1-S7 health, chassis badge, and version."
+          "description": "List all 200 covered cities & counties with live S1-S7 health, chassis badge, and version."
         },
         {
           "name": "search_permits",
           "cost": "freemium_preview_or_paid",
-          "description": "Search normalized PermitRecord rows across 7 chassis with date, valuation, and type filters."
+          "description": "Search 23-field PermitRecord rows across 7 chassis with date, address, parcel_id, cost, contractor, and type filters."
         },
         {
           "name": "search_permits_by_state",
           "cost": "paid",
-          "description": "Fan out normalized PermitRecord search across up to 8 cities/counties in a state with filters."
+          "description": "Fan out 23-field PermitRecord search across up to 8 cities/counties in a state with address, parcel_id, date, and contractor filters."
         },
         {
           "name": "get_permit_detail",
@@ -75,6 +75,17 @@
           "price_usd_month": 199,
           "monthly_calls": 25000,
           "checkout_path": "/v1/billing/upgrade?tier=pro"
+        }
+      },
+      "machine_payments": {
+        "x402_endpoint": "https://munimcp.com/mcp",
+        "manifest_url": "https://munimcp.com/.well-known/x402.json",
+        "network": "eip155:8453",
+        "currency": "USDC",
+        "prices_usd": {
+          "get_permit_detail": "0.01",
+          "search_permits": "0.03",
+          "search_permits_by_state": "0.05"
         }
       }
     }
