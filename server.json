@@ -13,7 +13,6 @@
         {
           "name": "Authorization",
           "description": "Optional Bearer pmcp_live_... API key. Omit for preview (10/day); Starter/Pro unlocks full access.",
-          "isRequired": false,
           "isSecret": true
         }
       ]
@@ -68,8 +67,13 @@
         },
         "starter": {
           "price_usd_month": 29,
-          "monthly_calls": 2500,
+          "monthly_calls": 500,
           "checkout_path": "/v1/billing/upgrade?tier=starter"
+        },
+        "alerts_pro": {
+          "price_usd_month": 49,
+          "monthly_calls": 500,
+          "checkout_path": "/v1/billing/upgrade?tier=alerts_pro"
         },
         "pro": {
           "price_usd_month": 199,

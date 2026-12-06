@@ -10,16 +10,18 @@ Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway prov
 - **Portal Platform API Guides:** https://munimcp.com/platforms
 - **Commercial Use Cases:** https://munimcp.com/use-cases
 - **Property & Parcel History Guide:** https://munimcp.com/use-cases/property-permit-history-api
-- **Streamable-HTTP MCP Endpoint (API Key / Preview):** `https://munimcp.com/v1/mcp/municipal_permits_v1`
-- **Pay-Per-Call `x402` MCP Endpoint (USDC on Base):** `https://munimcp.com/mcp`
+- **Streamable-HTTP MCP Endpoint (Permits — API Key / Preview):** `https://munimcp.com/v1/mcp/municipal_permits_v1`
+- **Pay-Per-Call `x402` MCP Endpoint (Permits — USDC on Base):** `https://munimcp.com/mcp`
+- **Montgomery County MD DMV MCP Endpoint (`com.munimcp/moco-dmv`):** `https://munimcp.com/v1/mcp/moco_dmv_v1`
 - **Machine Payments Manifest:** https://munimcp.com/.well-known/x402.json
 - **Live Canary Fleet Health:** https://munimcp.com/v1/health/fleet
 - **LLM Directory Manifest:** https://munimcp.com/llms.txt
+- **Terms, Billing & Privacy Policy:** https://munimcp.com/legal
 - **Support:** `support@munimcp.com`
 
 ## Quick Start (Zero-Config Free Preview)
 
-Unauthenticated callers receive **10 preview calls/day per IP** (up to 3 rows per call; dark-portal `contractor_license` and `source_url` fields are redacted in preview mode). Starter and Pro keys (or `x402` USDC per-call agent payments) unlock full unredacted records, multi-city statewide fan-out, and higher volumes.
+Unauthenticated callers receive **10 preview calls/day per IP** (up to 3 rows per call; dark-portal `contractor_license` and `source_url` fields are redacted in preview mode). Starter and Daily Alerts Pro keys unlock unredacted single-city queries (`500` calls/mo) and webhook/email alerts, Pro unlocks `25,000` calls/mo and 8-city statewide fan-out, and `x402` USDC settles pay-per-call queries autonomously.
 
 ### Claude Desktop (`claude_desktop_config.json`)
 
@@ -92,13 +94,27 @@ All query tools emit unified 23-field `PermitRecord` objects:
 
 - **Multi-Year Property & Parcel Lookup (`address` / `parcel_id`):** Server-side pushdown across Socrata, ArcGIS, Carto SQL, CKAN SQL, Accela, EnerGov, and OpenDataSoft queries permit histories back to 2007 to 2018+ on major metros without archival lag. Pair with https://bitemporal.dev for bulk point-in-time Parquet downloads.
 - **Granicus Legistar Council & Zoning Agendas (`32` Metros):** City Council, Planning Commission, and Land Use dockets sync automatically every 6 hours into `/jurisdictions/<slug>` HTML pages, `.md` mirrors, and alert matching.
-- **Keyword Email Digests (`$0` Free) & Webhook / Slack Push (`Starter` / `Pro`):** Subscribe per city at `POST https://munimcp.com/alerts/subscribe` (attach an HTTPS JSON or Slack `webhook_url` with a paid `pmcp_live_...` API key).
+- **Keyword Email Digests (`$0` Free), Webhook/Slack Push (`Starter` / `Daily Alerts Pro` / `Pro`), & Daily CSV Digests (`Daily Alerts Pro`):** Subscribe per city at `POST https://munimcp.com/alerts/subscribe` (attach an HTTPS JSON or Slack `webhook_url` with a paid `pmcp_live_...` API key).
+
+## Montgomery County MD DMV & GIS Permits (`com.munimcp/moco-dmv`)
+
+Dedicated Streamable-HTTP MCP server (`v1.1.1`) at `https://munimcp.com/v1/mcp/moco_dmv_v1` ([`server-moco-dmv.json`](./server-moco-dmv.json)) covering Montgomery County DPS (`moco_dps`), Rockville MGO (`rockville_mgo`), and Gaithersburg PPL (`gaithersburg_ppl`):
+
+| Tool | Cost | Annotations | Arguments / Purpose |
+| --- | --- | --- | --- |
+| `resolve_moco_permitting_jurisdiction` | Free (`$0.00`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | Resolve street address/city/ZIP via authoritative MoCo GIS boundaries before querying permits (`https://munimcp.com/tools/maryland-permitting-jurisdiction`). |
+| `preview_dmv_permits` | Free (`$0.00`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false` | Preview MoCo DPS, Rockville, and Gaithersburg permit records (sample/preview mode). |
+| `query_issued_limbo_permits` | `$0.01` USDC | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false` | Query Montgomery County issued-limbo permits (issued without final inspection). |
+| `search_dmv_permits` | `$0.05` USDC | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | Search live & indexed Montgomery County MD DMV authority permit records. |
 
 ## Pricing & Payment Rails
 
 | Tier | Price | Quota / Rail | Details |
 | --- | --- | --- | --- |
 | **Free Preview** | `$0/mo` | `10` calls/day per IP | Up to `3` rows/call; dark-portal `source_url` & `contractor_license` redacted |
-| **Starter** | `$29/mo` | `2,500` calls/mo | Full unredacted rows, `8`-city state search, Webhook/Slack alerts & instant API key via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=starter) |
-| **Pro** | `$199/mo` | `25,000` calls/mo | High-volume agent workloads + priority city onboarding via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=pro) |
+| **Starter** | `$29/mo` | `500` single-city calls/mo | Up to `25` unredacted rows/call, single-city MCP/REST tools, Webhook/Slack alerts & instant API key via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=starter) |
+| **Daily Alerts Pro** | `$49/mo` | Daily digests + `500` calls/mo | Daily email + inline CSV digests (up to `50` matches/digest), Webhook/Slack alerts & `500` single-city API calls/mo via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=alerts_pro) |
+| **Pro** | `$199/mo` | `25,000` calls/mo | Up to `50` rows/call, all 5 tools including `8`-city `search_permits_by_state` fan-out & priority city requests via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=pro) |
 | **`x402` Pay-Per-Call** | `$0.01 - $0.05` / call | USDC on Base (`eip155:8453`) | Per-call agent settlement at `POST https://munimcp.com/mcp` (`$0.01` `get_permit_detail`, `$0.03` `search_permits`, `$0.05` `search_permits_by_state`; `$0` on upstream errors; [manifest](https://munimcp.com/.well-known/x402.json)) |
+
+See [Terms, Billing, Refunds & Privacy](https://munimcp.com/legal).

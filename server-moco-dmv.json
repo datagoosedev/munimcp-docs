@@ -1,0 +1,57 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.munimcp/moco-dmv",
+  "title": "Montgomery County MD DMV & GIS Permit MCP",
+  "description": "Montgomery County MD DPS, Rockville & Gaithersburg DMV permits with GIS routing.",
+  "version": "1.1.1",
+  "websiteUrl": "https://munimcp.com",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://munimcp.com/v1/mcp/moco_dmv_v1",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer pmcp_live_... key, or omit to pay $0.01-$0.05 USDC per call via x402 on Base.",
+          "isSecret": true
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "authorities": [
+        "moco_dps",
+        "rockville_mgo",
+        "gaithersburg_ppl"
+      ],
+      "county": "Montgomery County, MD",
+      "machine_payments": {
+        "x402_endpoint": "https://munimcp.com/v1/mcp/moco_dmv_v1",
+        "manifest_url": "https://munimcp.com/.well-known/x402.json",
+        "network": "eip155:8453",
+        "currency": "USDC",
+        "prices_usd": {
+          "resolve_moco_permitting_jurisdiction": "0.00",
+          "preview_dmv_permits": "0.00",
+          "query_issued_limbo_permits": "0.01",
+          "search_dmv_permits": "0.05"
+        }
+      }
+    }
+  },
+  "icons": [
+    {
+      "src": "https://munimcp.com/icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/munimcp/munimcp-docs",
+    "source": "github",
+    "id": "1477845399"
+  }
+}
