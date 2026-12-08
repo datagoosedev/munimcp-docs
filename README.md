@@ -1,120 +1,77 @@
-# MuniMCP - US Municipal Building Permits MCP & REST API
+# MuniMCP - One-Stop US Municipal & Property Data MCP & REST API
 
 [![MuniMCP MCP connector](https://glama.ai/mcp/connectors/com.munimcp/municipal-permits/badges/score.svg)](https://glama.ai/mcp/connectors/com.munimcp/municipal-permits)
 
-Hosted Streamable-HTTP Model Context Protocol (MCP) server and REST gateway providing unified, normalized access to live and multi-year historical US municipal building permits, property/parcel histories, contractor records, and council/zoning agendas across **200 US municipalities (all 50 states + DC)** spanning **Tyler EnerGov (74)**, **ArcGIS FeatureServer/MapServer (69)**, **Socrata Open Data (37)**, **Accela Citizen Access (11)**, **CKAN DataStore (5)**, **OpenDataSoft (3)**, and **Carto SQL (1)**.
+Hosted Streamable-HTTP Model Context Protocol (MCP) server, REST API, and zero-dependency Python SDK (`pip install munimcp`) providing real-time, normalized access to **617 live US municipal feeds across 7 civic packs** plus **4 nationwide 100% US federal due-diligence layers** through one unified MCP URL (`https://munimcp.com/v1/mcp`).
+
+## Coverage at a Glance (617 Live US Feeds + 4 Federal Layers)
+
+| Pack / Layer | Coverage | Key Tools | Hub |
+| :--- | :---: | :--- | :--- |
+| **Building Permits (`municipal_permits_v1`)** | **218** US cities & counties (50 states + DC) | `search_permits`, `search_permits_by_state`, `get_property_permit_history`, `get_contractor_activity`, `get_city_permit_pulse` | https://munimcp.com/jurisdictions |
+| **Spatial Zoning (`zoning_land_use_v1`)** | **95** US cities & counties | `lookup_zoning` (point-in-polygon by lat/lon or address) | https://munimcp.com/zoning |
+| **Property Assessments (`property_assessments_v1`)** | **86** US cities & counties | `search_property_assessments` | https://munimcp.com/assessments |
+| **Business Licenses (`business_licenses_v1`)** | **83** US cities & counties | `search_business_licenses` | https://munimcp.com/business-licenses |
+| **Code Violations (`code_violations_v1`)** | **73** US cities & counties | `search_violations` | https://munimcp.com/violations |
+| **311 Service Requests (`civic_311_v1`)** | **41** US cities & counties | `search_311_requests` | https://munimcp.com/311 |
+| **Certificates of Occupancy (`certificates_of_occupancy_v1`)** | **21** US cities & counties | `search_certificates_of_occupancy` | https://munimcp.com/certificates-of-occupancy |
+| **Nationwide Federal Layers** | **100% of US** | `lookup_flood_zone` (FEMA NFHL), `lookup_environmental_hazards` (EPA FRS), `lookup_opportunity_zone` (HUD QOZ), `lookup_fair_market_rent` (HUD FMR) | https://munimcp.com/tools/flood-zone-lookup |
+| **Unified Dossier & Batch Enrichment** | **All 11 layers in parallel** | `get_property_dossier`, `enrich_properties` (`?format=csv` up to 25 properties/call) | https://munimcp.com/tools/property-dossier |
+
+## Endpoints & Links
 
 - **Website & Live Browser Search:** https://munimcp.com
-- **All 200 Covered Jurisdictions:** https://munimcp.com/jurisdictions
-- **50-State & DC Hubs:** https://munimcp.com/states
-- **Portal Platform API Guides:** https://munimcp.com/platforms
-- **Commercial Use Cases:** https://munimcp.com/use-cases
-- **Property & Parcel History Guide:** https://munimcp.com/use-cases/property-permit-history-api
-- **Streamable-HTTP MCP Endpoint (Permits — API Key / Preview):** `https://munimcp.com/v1/mcp/municipal_permits_v1`
-- **Pay-Per-Call `x402` MCP Endpoint (Permits — USDC on Base):** `https://munimcp.com/mcp`
-- **Montgomery County MD DMV MCP Endpoint (`com.munimcp/moco-dmv`):** `https://munimcp.com/v1/mcp/moco_dmv_v1`
+- **One-Stop Unified MCP Endpoint (All 19 Tools):** `https://munimcp.com/v1/mcp`
+- **Free Browser Tools:** https://munimcp.com/tools/property-dossier | https://munimcp.com/tools/flood-zone-lookup
+- **Python SDK (PyPI):** `pip install munimcp` (https://pypi.org/project/munimcp/)
+- **Pay-Per-Call `x402` MCP Endpoint (USDC on Base):** `https://munimcp.com/mcp`
 - **Machine Payments Manifest:** https://munimcp.com/.well-known/x402.json
 - **Live Canary Fleet Health:** https://munimcp.com/v1/health/fleet
+- **Comparisons:** https://munimcp.com/vs (vs Shovels.ai, ATTOM Data, CoreLogic, Regrid, Zoneomics, BuildZoom)
 - **LLM Directory Manifest:** https://munimcp.com/llms.txt
-- **Terms, Billing & Privacy Policy:** https://munimcp.com/legal
 - **Support:** `support@munimcp.com`
 
 ## Quick Start (Zero-Config Free Preview)
 
-Unauthenticated callers receive **10 preview calls/day per IP** (up to 3 rows per call; dark-portal `contractor_license` and `source_url` fields are redacted in preview mode). Starter and Daily Alerts Pro keys unlock unredacted single-city queries (`500` calls/mo) and webhook/email alerts, Pro unlocks `25,000` calls/mo and 8-city statewide fan-out, and `x402` USDC settles pay-per-call queries autonomously.
-
-### Claude Desktop (`claude_desktop_config.json`)
+### 1. Connect One MCP URL (Claude Desktop, Cursor, Windsurf, OpenAI)
 
 ```json
 {
   "mcpServers": {
     "munimcp": {
-      "url": "https://munimcp.com/v1/mcp/municipal_permits_v1"
+      "url": "https://munimcp.com/v1/mcp"
     }
   }
 }
 ```
 
-### Cursor (`.cursor/mcp.json`)
+### 2. Python SDK (`pip install munimcp`)
 
-With an optional Bearer API key:
+```python
+import munimcp
 
-```json
-{
-  "mcpServers": {
-    "munimcp": {
-      "url": "https://munimcp.com/v1/mcp/municipal_permits_v1",
-      "headers": {
-        "Authorization": "Bearer pmcp_live_YOUR_API_KEY"
-      }
-    }
-  }
-}
+# One-call due diligence across permits, violations, zoning, assessments, FEMA flood, EPA, OZ & HUD FMR
+dossier = munimcp.get_property_dossier(
+    address="350 5th Ave",
+    city="New York",
+    state_code="NY",
+)
+print(dossier["summary"], dossier["risk_flags"])
 ```
 
-### Autonomous Agents (`x402` USDC on Base Mainnet)
+### 3. Batch Spreadsheet Enrichment (REST + CSV)
 
-```ts
-import { wrapFetchWithPayment } from "@x402/fetch";
-
-const fetchPay = wrapFetchWithPayment(fetch, walletClient);
-const res = await fetchPay("https://munimcp.com/mcp", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    jsonrpc: "2.0",
-    id: 1,
-    method: "tools/call",
-    params: {
-      name: "search_permits",
-      arguments: {
-        jurisdiction_id: "chicago_buildings",
-        address: "233 S Wacker Dr",
-        issued_after: "2015-01-01",
-      },
-    },
-  }),
-});
+```bash
+curl -s -X POST "https://munimcp.com/v1/api/unified_civic_v1/enrich_properties?format=csv" \
+  -H "Authorization: Bearer pmcp_live_..." \
+  -H "Content-Type: application/json" \
+  -d '{"properties":[{"address":"350 5th Ave","city":"New York","state_code":"NY"},{"address":"100 Biscayne Blvd","city":"Miami","state_code":"FL"}]}'
 ```
 
-## MCP Tool Reference (23-Field `PermitRecord`)
+## Pricing
 
-All query tools emit unified 23-field `PermitRecord` objects:
-`jurisdiction_id`, `city`, `state`, `chassis`, `permit_number`, `permit_type`, `status`, `work_description`, `address`, `zip_code`, `applied_date`, `issued_date`, `finaled_date`, `approval_days`, `estimated_cost`, `parcel_id`, `latitude`, `longitude`, `owner_name`, `contractor_business_name`, `contractor_license`, `source_url`, `notes`. Individual residential owner PII is redacted automatically while corporate owners and licensed contractors remain intact.
-
-| Tool | Cost | Annotations | Arguments |
-| --- | --- | --- | --- |
-| `list_jurisdictions` | Free (`$0`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `state_code`, `query`, `chassis`, `status`, `has_valuation`, `limit`, `offset` (returns per-city S1-S7 health plus `has_valuation`, `has_coordinates`, `has_parcel_id`, `has_cycle_times` flags) |
-| `search_permits` | Preview / Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` or `city` (+ `state_code`), `query`, `address`, `parcel_id`, `issued_after`, `issued_before`, `min_estimated_cost`, `permit_type`, `contractor`, `limit` (`1-50`), `offset` |
-| `search_permits_by_state` | Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `state_code` or `jurisdiction_ids` (<= 8), `query`, `address`, `parcel_id`, `issued_after`, `issued_before`, `min_estimated_cost`, `permit_type`, `contractor`, `max_jurisdictions` (`1-8`), `jurisdiction_offset`, `limit_per_jurisdiction` (`1-15`) |
-| `get_permit_detail` | Paid | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_id` *(string, required)*, `permit_id` *(string, required)* |
-| `request_portal_coverage` | Free (`$0`) | `readOnlyHint: false`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | `jurisdiction_name`, `state_code`, `portal_url` *(HTTPS URL)*, `use_case` |
-
-## Multi-Year Property History, Council Feeds & Push Alerts
-
-- **Multi-Year Property & Parcel Lookup (`address` / `parcel_id`):** Server-side pushdown across Socrata, ArcGIS, Carto SQL, CKAN SQL, Accela, EnerGov, and OpenDataSoft queries permit histories back to 2007 to 2018+ on major metros without archival lag. Pair with https://bitemporal.dev for bulk point-in-time Parquet downloads.
-- **Granicus Legistar Council & Zoning Agendas (`32` Metros):** City Council, Planning Commission, and Land Use dockets sync automatically every 6 hours into `/jurisdictions/<slug>` HTML pages, `.md` mirrors, and alert matching.
-- **Keyword Email Digests (`$0` Free), Webhook/Slack Push (`Starter` / `Daily Alerts Pro` / `Pro`), & Daily CSV Digests (`Daily Alerts Pro`):** Subscribe per city at `POST https://munimcp.com/alerts/subscribe` (attach an HTTPS JSON or Slack `webhook_url` with a paid `pmcp_live_...` API key).
-
-## Montgomery County MD DMV & GIS Permits (`com.munimcp/moco-dmv`)
-
-Dedicated Streamable-HTTP MCP server (`v1.1.1`) at `https://munimcp.com/v1/mcp/moco_dmv_v1` ([`server-moco-dmv.json`](./server-moco-dmv.json)) covering Montgomery County DPS (`moco_dps`), Rockville MGO (`rockville_mgo`), and Gaithersburg PPL (`gaithersburg_ppl`):
-
-| Tool | Cost | Annotations | Arguments / Purpose |
-| --- | --- | --- | --- |
-| `resolve_moco_permitting_jurisdiction` | Free (`$0.00`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | Resolve street address/city/ZIP via authoritative MoCo GIS boundaries before querying permits (`https://munimcp.com/tools/maryland-permitting-jurisdiction`). |
-| `preview_dmv_permits` | Free (`$0.00`) | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false` | Preview MoCo DPS, Rockville, and Gaithersburg permit records (sample/preview mode). |
-| `query_issued_limbo_permits` | `$0.01` USDC | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false` | Query Montgomery County issued-limbo permits (issued without final inspection). |
-| `search_dmv_permits` | `$0.05` USDC | `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: true` | Search live & indexed Montgomery County MD DMV authority permit records. |
-
-## Pricing & Payment Rails
-
-| Tier | Price | Quota / Rail | Details |
-| --- | --- | --- | --- |
-| **Free Preview** | `$0/mo` | `10` calls/day per IP | Up to `3` rows/call; dark-portal `source_url` & `contractor_license` redacted |
-| **Starter** | `$29/mo` | `500` single-city calls/mo | Up to `25` unredacted rows/call, single-city MCP/REST tools, Webhook/Slack alerts & instant API key via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=starter) |
-| **Daily Alerts Pro** | `$49/mo` | Daily digests + `500` calls/mo | Daily email + inline CSV digests (up to `50` matches/digest), Webhook/Slack alerts & `500` single-city API calls/mo via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=alerts_pro) |
-| **Pro** | `$199/mo` | `25,000` calls/mo | Up to `50` rows/call, all 5 tools including `8`-city `search_permits_by_state` fan-out & priority city requests via [Stripe Checkout](https://munimcp.com/v1/billing/upgrade?tier=pro) |
-| **`x402` Pay-Per-Call** | `$0.01 - $0.05` / call | USDC on Base (`eip155:8453`) | Per-call agent settlement at `POST https://munimcp.com/mcp` (`$0.01` `get_permit_detail`, `$0.03` `search_permits`, `$0.05` `search_permits_by_state`; `$0` on upstream errors; [manifest](https://munimcp.com/.well-known/x402.json)) |
-
-See [Terms, Billing, Refunds & Privacy](https://munimcp.com/legal).
+- **Free Preview ($0/mo):** 10 calls/day per IP, no signup required.
+- **Starter ($29/mo):** 500 single-city calls/month.
+- **Alerts Pro ($49/mo):** Daily keyword email digests, CSV export, and webhook push.
+- **Pro ($199/mo):** 25,000 calls/month, state fan-out, batch `enrich_properties`, and priority portal onboarding.
+- **Pay-per-call (`x402`):** Instant USDC micropayments on Base with zero subscription.
